@@ -8,6 +8,9 @@ brittle things that are horribly engineered by daryl.
 1. Setups micromamba in a default manner
 2. Runs iemwebfarm.sh to setup Apache, mod_wsgi, and other things.
 
+If Apache fails to restart, the action prints its service status, recent journal
+entries, and listening sockets to help diagnose port conflicts and other errors.
+
 An example repo can reuse this like so:
 
 ```yaml
