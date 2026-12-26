@@ -63,6 +63,13 @@ sudo a2enmod headers rewrite proxy proxy_http proxy_balancer ssl lbmethod_byrequ
 sudo a2enmod proxy_fcgi setenvif
 sudo a2enconf php8.5-fpm
 
+# The GitHub Actions outbound proxy may listen on 127.0.0.2:443.
+if ! sudo grep -Eq '^[[:space:]]*Listen[[:space:]]+443[[:space:]]*$' /etc/apache2/ports.conf; then
+    echo "Expected a default HTTPS listener in /etc/apache2/ports.conf" >&2
+    exit 1
+fi
+sudo sed -i 's/^[[:space:]]*Listen[[:space:]]\+443[[:space:]]*$/Listen 127.0.0.1:443/' /etc/apache2/ports.conf
+
 # allow vhosts
 sudo a2dissite 000-default.conf
 
