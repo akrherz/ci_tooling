@@ -70,7 +70,16 @@ sudo a2dissite 000-default.conf
 sudo mkdir -p /var/cache/matplotlib
 sudo chown www-data /var/cache/matplotlib
 
-sudo systemctl restart apache2
+if sudo systemctl restart apache2; then
+    :
+else
+    status=$?
+    echo "Apache restart failed; collecting service and listening socket diagnostics" >&2
+    sudo systemctl status apache2 --no-pager -l || echo "Apache service status unavailable or failed" >&2
+    sudo journalctl -u apache2 --no-pager -n 100 || echo "Failed to read Apache journal" >&2
+    sudo ss -ltnp || echo "Failed to list listening sockets" >&2
+    exit "$status"
+fi
 sudo systemctl restart php8.5-fpm
 
 # Write a simple PHP script into the web root and ensure that we can access it
